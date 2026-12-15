@@ -487,6 +487,16 @@
                 "command": "selection-utilities.decrementNumberPerSelection",
                 "title": "Decrement Number Per Selection",
                 "category": "Selection Utilities"
+            },
+            {
+                "command": "selection-utilities.incrementClosestNumber",
+                "title": "Increment Closest Number",
+                "category": "Selection Utilities"
+            },
+            {
+                "command": "selection-utilities.decrementClosestNumber",
+                "title": "Decrement Closest Number",
+                "category": "Selection Utilities"
             }
         ]
     },
