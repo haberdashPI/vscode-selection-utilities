@@ -81,6 +81,7 @@ async function main() {
         logLevel: 'silent',
         define: {
             'process.env.NODE_ENV': release ? '"production"' : '"development"',
+            __PRODUCTION__: release ? 'true' : 'false',
             ...(web && !release ? { global: 'globalThis' } : {}),
         },
         plugins: [

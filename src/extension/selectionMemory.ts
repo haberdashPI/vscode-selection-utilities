@@ -11,6 +11,9 @@ function getPrimarySelectionIndex(editor: vscode.TextEditor) {
     if (primarySelectionIndex >= editor.selections.length) {
         primarySelectionIndex = editor.selections.length - 1;
     }
+    if (primarySelectionIndex < 0) {
+        primarySelectionIndex = 0;
+    }
     return primarySelectionIndex;
 }
 
@@ -19,7 +22,11 @@ export function getPrimarySelection(editor: vscode.TextEditor) {
 }
 
 export function updateView(editor: vscode.TextEditor) {
-    const pos = getPrimarySelection(editor).active;
+    const primary = getPrimarySelection(editor);
+    if (primary === undefined) {
+        return;
+    }
+    const pos = primary.active;
     editor.revealRange(new vscode.Range(pos, pos));
 }
 

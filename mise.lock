@@ -5,22 +5,27 @@ version = "0.6.0"
 backend = "github:haberdashpi/simple-src-docs"
 
 [tools."github:haberdashpi/simple-src-docs"."platforms.linux-x64"]
+checksum = "sha256:c8413ef4664a48c31b8ab926d0e406cdbbb1167741afd0e99176578f57fb576f"
 url = "https://github.com/haberdashPI/simple-src-docs/releases/download/v0.6.0/simple-src-docs-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/haberdashPI/simple-src-docs/releases/assets/239958856"
 
 [tools."github:haberdashpi/simple-src-docs"."platforms.linux-x64-musl"]
+checksum = "sha256:c8413ef4664a48c31b8ab926d0e406cdbbb1167741afd0e99176578f57fb576f"
 url = "https://github.com/haberdashPI/simple-src-docs/releases/download/v0.6.0/simple-src-docs-x86_64-unknown-linux-gnu.tar.gz"
 url_api = "https://api.github.com/repos/haberdashPI/simple-src-docs/releases/assets/239958856"
 
 [tools."github:haberdashpi/simple-src-docs"."platforms.macos-arm64"]
+checksum = "blake3:288ad5180e2f1346b6dafa14d6a51e082f92b8dcac071b7d7c26f62da5cb1b5f"
 url = "https://github.com/haberdashPI/simple-src-docs/releases/download/v0.6.0/simple-src-docs-aarch64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/haberdashPI/simple-src-docs/releases/assets/239958855"
 
 [tools."github:haberdashpi/simple-src-docs"."platforms.macos-x64"]
+checksum = "sha256:536843f0b632581c3f3af748e95d9c6a6103349e285173d45ed215e0c20c477a"
 url = "https://github.com/haberdashPI/simple-src-docs/releases/download/v0.6.0/simple-src-docs-x86_64-apple-darwin.tar.gz"
 url_api = "https://api.github.com/repos/haberdashPI/simple-src-docs/releases/assets/239958872"
 
 [tools."github:haberdashpi/simple-src-docs"."platforms.windows-x64"]
+checksum = "sha256:b4be278eb627d6856da4edfa8b00fd7fa4360fb6ec6359521f4c5233781a789b"
 url = "https://github.com/haberdashPI/simple-src-docs/releases/download/v0.6.0/simple-src-docs-x86_64-pc-windows-msvc.zip"
 url_api = "https://api.github.com/repos/haberdashPI/simple-src-docs/releases/assets/239959149"
 

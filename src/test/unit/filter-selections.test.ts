@@ -1,6 +1,7 @@
 import * as vscode from 'vscode';
 import * as assert from 'assert';
 import { editorWithText } from './utils';
+import { computeFilteredSelections } from '../../extension/selectionFilters';
 
 suite('Selection filtering', () => {
     let editor: vscode.TextEditor;
@@ -94,5 +95,62 @@ suite('Selection filtering', () => {
             
             bill`;
         assert.equal(editor.document.getText().trim(), expected.trim());
+    });
+
+    test('computeFilteredSelections escapes literal patterns', async () => {
+        [editor] = await editorWithText('a.b axb');
+        const selections = [
+            new vscode.Selection(0, 0, 0, 3),
+            new vscode.Selection(0, 4, 0, 7),
+        ];
+        const literal = computeFilteredSelections(
+            editor,
+            selections,
+            'a.b',
+            true,
+            false,
+        );
+        assert.deepStrictEqual(
+            literal.map(s => [s.start.character, s.end.character]),
+            [[0, 3]],
+        );
+        const regex = computeFilteredSelections(
+            editor,
+            selections,
+            'a.b',
+            true,
+            true,
+        );
+        assert.deepStrictEqual(
+            regex.map(s => [s.start.character, s.end.character]),
+            [[0, 3], [4, 7]],
+        );
+    });
+
+    test('computeFilteredSelections returns empty for no match', async () => {
+        [editor] = await editorWithText('abc def');
+        const selections = [
+            new vscode.Selection(0, 0, 0, 3),
+            new vscode.Selection(0, 4, 0, 7),
+        ];
+        const included = computeFilteredSelections(
+            editor,
+            selections,
+            'zzz',
+            true,
+            false,
+        );
+        assert.deepStrictEqual(included, []);
+        const excluded = computeFilteredSelections(
+            editor,
+            selections,
+            'abc',
+            false,
+            true,
+        );
+        assert.deepStrictEqual(
+            excluded.map(s => [s.start.character, s.end.character]),
+            [[4, 7]],
+        );
     });
 });

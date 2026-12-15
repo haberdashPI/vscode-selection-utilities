@@ -1,11 +1,12 @@
 import * as vscode from 'vscode';
-import { updateView } from './selectionMemory';
 import {
     TokenArgs,
     RegexTokenArgs,
     tokenArgs,
     regexTokenArgs,
-    getInput,
+    promptWithPreview,
+    buildSearchRegex,
+    validateRegexInput,
 } from './inputCapture';
 import { validateInput } from './util';
 
@@ -19,7 +20,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
      *
      * ## Arguments
      * - `text`: Optional; the string selections must match. If not provided, a prompt will
-     *   be shown to the user.
+     *   be shown to the user with a live preview of the matching selections.
      */
     context.subscriptions.push(
         vscode.commands.registerCommand(
@@ -33,7 +34,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
                 if (!args) {
                     return;
                 }
-                filterBy(args, true);
+                return filterBy(args, true);
             },
         ),
     );
@@ -45,7 +46,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
      *
      * ## Arguments
      * - `text`: Optional; the string selections must not match. If not provided, a prompt
-     *   will be shown to the user.
+     *   will be shown to the user with a live preview of the matching selections.
      */
     context.subscriptions.push(
         vscode.commands.registerCommand(
@@ -59,7 +60,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
                 if (!args) {
                     return;
                 }
-                filterBy(args, false);
+                return filterBy(args, false);
             },
         ),
     );
@@ -71,7 +72,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
      *
      * ## Arguments
      * - `text`: Optional; the regex selections must match. If not provided, a prompt will
-     *   be shown to the user.
+     *   be shown to the user with a live preview of the matching selections.
      */
     context.subscriptions.push(
         vscode.commands.registerCommand(
@@ -85,7 +86,7 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
                 if (!args) {
                     return;
                 }
-                filterBy(args, true, true);
+                return filterBy(args, true, true);
             },
         ),
     );
@@ -96,8 +97,8 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
      * Exclude all selections that match the given regex.
      *
      * ## Arguments
-     * - `text`: Optional; the regex selections must not match. If not provided, a prompt
-     *   will be shown to the user.
+     * - `text`: Optional; the regex selections must match. If not provided, a prompt will
+     *   be shown to the user with a live preview of the matching selections.
      */
     context.subscriptions.push(
         vscode.commands.registerCommand(
@@ -111,9 +112,24 @@ export function registerSelectionFilters(context: vscode.ExtensionContext) {
                 if (!args) {
                     return;
                 }
-                filterBy(args, false, true);
+                return filterBy(args, false, true);
             },
         ),
+    );
+}
+
+export function computeFilteredSelections(
+    editor: vscode.TextEditor,
+    selections: readonly vscode.Selection[],
+    text: string,
+    include: boolean,
+    useRegex: boolean,
+): vscode.Selection[] {
+    const regex = buildSearchRegex(text, useRegex);
+    const getText = (x: vscode.Selection) =>
+        editor.document.getText(new vscode.Range(x.start, x.end));
+    return selections.filter(x =>
+        include ? regex.test(getText(x)) : !regex.test(getText(x)),
     );
 }
 
@@ -123,38 +139,26 @@ function filterBy(
     useRegex: boolean = false,
 ) {
     const editor = vscode.window.activeTextEditor;
-    if (editor) {
-        const ed = editor;
-        if (editor.selection.isEmpty && editor.selections.length <= 1) {
-            return;
-        }
-        const message =
-            `Enter a ${useRegex ? 'regular expression' : 'string'} to ` +
-            ` ${include ? 'include' : 'exclude'} selections by:`;
-        const validateInput = (str: string) => {
-            if (useRegex) {
-                try {
-                    new RegExp(str);
-                    return undefined;
-                } catch {
-                    return 'Invalid regular expression';
-                }
-            } else {
-                return undefined;
-            }
-        };
-        getInput(args, message, validateInput).then((by?: string) => {
-            if (by !== undefined) {
-                const regex = RegExp(
-                    useRegex ? by : by.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&'),
-                );
-                const getText = (x: vscode.Selection) =>
-                    ed.document.getText(new vscode.Range(x.start, x.end));
-                ed.selections = ed.selections.filter(x =>
-                    include ? regex.test(getText(x)) : !regex.test(getText(x)),
-                );
-                updateView(ed);
-            }
-        });
+    if (!editor) {
+        return;
     }
+    if (editor.selection.isEmpty && editor.selections.length <= 1) {
+        return;
+    }
+    const message =
+        `Enter a ${useRegex ? 'regular expression' : 'string'} to ` +
+        `${include ? 'include' : 'exclude'} selections by:`;
+    return promptWithPreview(args, editor, {
+        message,
+        validate: useRegex ? validateRegexInput : undefined,
+        transform: (text, originalSelections) => ({
+            selections: computeFilteredSelections(
+                editor,
+                originalSelections,
+                text,
+                include,
+                useRegex,
+            ),
+        }),
+    });
 }
