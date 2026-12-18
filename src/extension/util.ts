@@ -1,15 +1,14 @@
 import * as vscode from 'vscode';
 import z from 'zod';
-import { fromZodError } from 'zod-validation-error';
 
-export function validateInput<T, Def extends z.ZodTypeDef, I>(
+export function validateInput<T>(
     command: string,
     args_: unknown,
-    using: z.ZodType<T, Def, I>,
+    using: z.ZodType<T>,
 ): T | undefined {
     const result = using.safeParse(args_ || {});
     if (!result.success) {
-        const msg = fromZodError(result.error);
+        const msg = z.prettifyError(result.error);
         vscode.window.showErrorMessage(clean(`'${command}': ${msg}`));
         return;
     }
