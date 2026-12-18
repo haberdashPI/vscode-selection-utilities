@@ -3,7 +3,7 @@
         "module": "es2022",
         "esModuleInterop": true,
         "target": "ES2022",
-        "moduleResolution": "node",
+        "moduleResolution": "bundler",
         "lib": [
             "ES2022",
             "webworker",
