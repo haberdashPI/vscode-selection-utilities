@@ -785,15 +785,21 @@ function* multiLineUnitsForDoc(
 }
 
 function unitNameToRegex(editor: vscode.TextEditor, name?: string) {
+    if (name === undefined) {
+        return /\p{L}+/gu;
+    }
     const id = editor.document?.languageId || '[GENERIC]';
     if (allUnits[id] === undefined) {
         updateUnits(undefined, id);
     }
-    return name === undefined ?
-        /\p{L}+/gu :
-        allUnits[id] === undefined ?
-            allUnits['[GENERIC]'][name] :
-            allUnits[id][name] || allUnits['[GENERIC]'][name];
+    const unit = allUnits[id]?.[name] ?? allUnits['[GENERIC]']?.[name];
+    if (unit === undefined) {
+        vscode.window.showErrorMessage(
+            `No motion unit named "${name}" is defined. ` +
+            'Define it in the "selection-utilities.motionUnits" setting.',
+        );
+    }
+    return unit;
 }
 
 function toBoundary(args: { boundary?: string }) {
@@ -921,6 +927,9 @@ function lastPosition(document: vscode.TextDocument) {
 
 function moveBy(editor: vscode.TextEditor, args: MoveByArgs) {
     const unit = unitNameToRegex(editor, args.unit);
+    if (unit === undefined) {
+        return (sel: vscode.Selection) => sel;
+    }
     const forward = args.value === undefined ? true : args.value > 0;
     const holdSelect = args.select === undefined ? false : args.select;
     const selectWholeUnit = args.selectWhole === undefined ? false : args.selectWhole;
@@ -1065,6 +1074,9 @@ function narrowTo(
     args: NarrowByArgs,
 ): (select: vscode.Selection) => vscode.Selection {
     const unit = unitNameToRegex(editor, args.unit);
+    if (unit === undefined) {
+        return (sel: vscode.Selection) => sel;
+    }
 
     const boundary = toBoundary(args);
     if (boundary === undefined) {
